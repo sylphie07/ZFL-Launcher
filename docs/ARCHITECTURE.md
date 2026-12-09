@@ -55,7 +55,7 @@ AOSP define `CONTROL_REMOTE_APP_TRANSITION_ANIMATIONS` como permiso `signature|p
 - Existen numerosas pruebas JVM bajo `app/src/test`; no se encontró una prueba dedicada a la transición de lanzamiento/regreso.
 - Primera ejecución manual CI: run 48234637269, commit `b13e4c021ad3320832f604322efd4abedfe979b1`, falló durante la resolución del plugin Compose `2.4.21` en la configuración raíz. No alcanzó compilación, pruebas ni lint.
 - El plugin 2.4.21 sí existe en Gradle Plugin Portal; el log no demuestra que la versión sea inexistente. La configuración del repositorio sí usaba Kotlin 2.4.21 con AGP 9.4.1/Gradle 9.8.1, combinación fuera de la matriz de compatibilidad completa de Kotlin 2.4.21. Se actualizó el plugin Compose a 2.5.0, compatible con ambos.
-- La corrección aún requiere una nueva ejecución CI; no hay build exitoso verificado.
+- Segunda ejecución CI: run 48235190430, commit `0539fb2ae4631b8d74b82dcf854e1c03b958e0f1`, conclusión `success`. El job completó build debug, unit tests, lint y subida de artifacts. APK debug generado; hash y caducidad registrados en `docs/DEVELOPMENT_LOG.md`.
 
 ## Archivos relevantes
 - `app/src/main/java/com/zfl/launcher/MainActivity.kt`

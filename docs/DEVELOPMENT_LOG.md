@@ -48,8 +48,7 @@
 - Cambio: `org.jetbrains.kotlin.plugin.compose` 2.4.21 → 2.5.0.
 - No se modificaron archivos Kotlin, XML, manifest ni recursos.
 - Documentación actualizada: `docs/ARCHITECTURE.md`, `CONTINUITY.md`, `DEVELOPMENT_LOG.md`, `KNOWN_ISSUES.md`, `DECISIONS.md` y `CONTEXT.md`.
-- Estado de la corrección: aplicada en la rama de desarrollo; pendiente de validación por nueva ejecución CI.
-- No se declara éxito de build, tests, lint ni generación de APK.
+- Estado inicial tras el commit: aplicada; la segunda ejecución CI posterior la validó con éxito (detalles abajo).
 
 ### Decisiones, errores y limitaciones
 - No se añadió ningún offset a las coordenadas de transición: falta evidencia del dispositivo.
@@ -63,3 +62,16 @@
 3. Si la compilación avanza, corregir los siguientes errores reales de build/tests/lint.
 4. Obtener el APK debug y probar apertura/regreso en Infinix X6886.
 5. Continuar con el diagnóstico de coordenadas/insets solo tras validar el build.
+
+### Segunda ejecución CI — corrección validada
+- Ejecución: https://github.com/sylphie07/ZFL-Launcher/actions/runs/48235190430
+- Evento: `push`, rama `sylphra-development`.
+- Commit probado: `0539fb2ae4631b8d74b82dcf854e1c03b958e0f1`.
+- Conclusión global: `success`.
+- Job `Build, test, lint`: `success`.
+- Pasos verificados como completados: checkout, setup Java, setup Android, setup Gradle, build debug + unit tests + lint, subida del APK debug y subida de reportes.
+- Artifact `ZFL-Launcher-debug`: 18,197,795 bytes; SHA-256 `722e4872baeb99a8686f4a789859c3a0851ee12bb526959db0b48609941013d5`; expira el 2026-12-23.
+- Artifact adicional `reports`: 136,256 bytes; expira el 2026-12-23.
+- Resultado: la corrección Kotlin Compose 2.5.0 queda validada por CI. No se afirma que las animaciones funcionen en XOS: eso requiere instalación y prueba en el dispositivo.
+- Rama `main` verificada sin cambios: `f760a4862e3235ae71fdb9fe834bcccb32edbb86`.
+- Próximo paso: descargar el artifact debug e instalarlo en el Infinix X6886; registrar pruebas de apertura/regreso.
