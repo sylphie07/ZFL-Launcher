@@ -1,12 +1,12 @@
 # Problemas conocidos y preguntas abiertas
 
-1. **Cierre inesperado reportado en Infinix X6886 / Android 16 / XOS.** El usuario instaló el APK debug y Android mostró “ZFL Launcher se ha detenido”. No se dispone aún de stack trace ni logcat; causa desconocida.
-2. **Caída marcada de fluidez mientras ZFL está activo.** El usuario reporta recuperación inmediata al cerrar ZFL. No hay mediciones que identifiquen CPU, GPU, memoria o composición como causa.
-3. **Comparación original vs fork no equivalente todavía.** El usuario informa que la versión original rendía al 100%. No se sabe si aquella build era debug o release.
-4. **APK debug y release tienen optimizaciones distintas.** Debug es debuggable y no minifica ni reduce recursos; release desactiva debug y activa minificación y reducción de recursos. Se actualizó `.github/workflows/ci.yml` para compilar y subir ambas variantes, conservando unit tests y lint. El nuevo CI aún debe completarse.
-5. **Firma del artifact release de CI.** Si no se proporciona `ZFL_KEYSTORE_FILE`, `app/build.gradle.kts` usa la firma debug como fallback. Este APK es para prueba y no debe considerarse una release de distribución.
-6. **Sin logcat del cierre.** No se ha obtenido excepción, stack trace, tombstone ni bug report. No se debe adivinar la causa.
-7. **Animaciones aún no validadas.** La apertura usa `ActivityOptions.makeScaleUpAnimation`; el regreso anima la capa completa de Home. No se ha medido su rendimiento ni su comportamiento en XOS.
+1. **Cierre inesperado reportado en Infinix X6886 / Android 16 / XOS.** El usuario probó primero debug y luego release; reportó que release también “sigue fallando”. Falta precisar si release también se cierra o si solo persiste la lentitud. No hay stack trace/logcat.
+2. **Caída marcada de fluidez mientras ZFL está activo.** El usuario reportó que el teléfono recupera fluidez inmediatamente al cerrar ZFL. No hay mediciones que identifiquen CPU, GPU, memoria o composición como causa.
+3. **La variante release no resolvió el problema.** CI run `48239044786` construyó release correctamente y el usuario la instaló; reporta persistencia del fallo. Por ello, debug sin optimización no es explicación suficiente.
+4. **Sin logcat del cierre.** No se ha obtenido excepción, stack trace, tombstone ni bug report. No se debe adivinar la causa.
+5. **Sin medición de rendimiento.** No se han recogido FPS, uso de CPU/GPU, memoria PSS, consumo energético ni trazas de sistema.
+6. **Animaciones aún no validadas.** La apertura usa `ActivityOptions.makeScaleUpAnimation`; el regreso anima la capa completa de Home. No se ha medido su rendimiento ni su comportamiento en XOS.
+7. **Firma del artifact release de CI.** Si no se proporciona `ZFL_KEYSTORE_FILE`, `app/build.gradle.kts` usa la firma debug como fallback. Este APK es para prueba y no debe considerarse una release de distribución.
 8. **Transición inversa remota restringida.** AOSP exige `CONTROL_REMOTE_APP_TRANSITION_ANIMATIONS` para registrar animaciones remotas; una APK launcher ordinaria no puede asumir que tendrá ese permiso.
 
 ## Fuentes
