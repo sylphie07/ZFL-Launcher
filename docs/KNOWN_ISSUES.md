@@ -1,13 +1,14 @@
 # Problemas conocidos y preguntas abiertas
 
-1. **Apertura no visible en el dispositivo objetivo.** El código usa `ActivityOptions.makeScaleUpAnimation`; falta identificar si la causa está en el origen de coordenadas, insets, configuración de ventana, forma de lanzamiento o comportamiento de XOS.
-2. **Regreso genérico.** La animación actual escala/desvanece toda la pantalla de inicio, sin interpolar desde el icono de origen.
-3. **Coordenadas de inicio aún no verificadas en dispositivo.** `WindowBounds` está definido en `ui/library/AppLibrary.kt` y usa `LayoutCoordinates.boundsInWindow()`. `MainActivity` usa esos valores con `window.decorView` como referencia de `makeScaleUpAnimation`. No se ha medido si el origen coincide en XOS. La API define las coordenadas respecto al View de origen; no hay base para añadir un offset arbitrario.
-4. **Sin prueba automatizada específica de animaciones.** Hay una suite JVM extensa, pero no se identificó cobertura de lanzamiento de actividades ni de transiciones entre ventanas.
-5. **CI inicial fallido por resolución del plugin Compose.** Run 48234637269 se detuvo durante la configuración raíz al resolver `org.jetbrains.kotlin.plugin.compose` versión 2.4.21. Esa versión sí existe en Gradle Plugin Portal; la causa exacta del fallo de resolución no quedó identificada en el log. Se actualizó el plugin a 2.5.0 porque Kotlin 2.4.21 no tiene compatibilidad completa declarada con AGP 9.4.1/Gradle 9.8.1. La segunda ejecución CI (run 48235190430) terminó en éxito: build debug, unit tests y lint completados; artifact debug generado. Pendiente prueba visual en dispositivo.
-6. **Limitación de verificación.** CI no puede reproducir el comportamiento gráfico de XOS; la validación final requiere que el usuario instale la APK y pruebe apertura/regreso.
-7. **Transición inversa remota restringida.** AOSP exige `CONTROL_REMOTE_APP_TRANSITION_ANIMATIONS` para registrar animaciones remotas; el permiso está limitado a aplicaciones firmadas por la plataforma, privilegiadas o Recents. Launcher3 solo registra sus animaciones de cierre cuando tiene ese permiso. Una APK launcher ordinaria no puede asumir que lo tendrá. Esto descarta usar RemoteAnimationDefinition como solución universal para retorno app→home.
-Fuentes:
+1. **Cierre inesperado reportado en Infinix X6886 / Android 16 / XOS.** El usuario instaló el APK debug generado por CI y Android mostró “ZFL Launcher se ha detenido”. No se dispone aún de stack trace ni logcat; causa desconocida.
+2. **Caída marcada de fluidez mientras ZFL está activo.** El usuario reporta que el teléfono recupera la fluidez inmediatamente al cerrar ZFL. Esto apunta a un problema asociado al proceso/ventana del launcher, pero no identifica si es CPU, GPU, memoria, composición o una interacción con XOS.
+3. **Comparación original vs fork no equivalente todavía.** El usuario informa que la versión original del repositorio rendía al 100%. La rama actual no modifica código fuente de la app: la comparación GitHub `main...sylphra-development` muestra cambios únicamente en `build.gradle.kts` (versión del plugin Compose) y documentación.
+4. **APK probada es debug.** El workflow CI solo ejecuta `:app:assembleDebug`. En `app/build.gradle.kts`, debug usa `isDebuggable=true`, `isMinifyEnabled=false`, `isShrinkResources=false`; release usa `isDebuggable=false`, minificación y reducción de recursos. El rendimiento de debug puede diferir de release. Es necesario probar release antes de atribuir la regresión a la aplicación.
+5. **Sin logcat del cierre.** No se ha obtenido excepción, stack trace, tombstone ni bug report. No se debe adivinar la causa.
+6. **Animaciones aún no validadas.** La apertura usa `ActivityOptions.makeScaleUpAnimation`; el regreso anima la capa completa de Home. No se ha medido su rendimiento ni su comportamiento en XOS.
+7. **Transición inversa remota restringida.** AOSP exige `CONTROL_REMOTE_APP_TRANSITION_ANIMATIONS` para registrar animaciones remotas; el permiso está limitado a aplicaciones firmadas por la plataforma, privilegiadas o Recents. Una APK launcher ordinaria no puede asumir que lo tendrá.
+
+## Fuentes
 - Compatibilidad Kotlin/Gradle/AGP: https://kotlinlang.org/docs/gradle-configure-project.html
 - Plugin Compose 2.5.0: https://plugins.gradle.org/plugin/org.jetbrains.kotlin.plugin.compose/2.5.0
 - Permiso AOSP: https://android.googlesource.com/platform/frameworks/base/+/main/core/res/AndroidManifest.xml

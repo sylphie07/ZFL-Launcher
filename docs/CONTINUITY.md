@@ -5,40 +5,34 @@
 - Rama base: `main`.
 - Commit base de upstream: `f760a4862e3235ae71fdb9fe834bcccb32edbb86`.
 - Último commit de código/configuración: `0539fb2ae4631b8d74b82dcf854e1c03b958e0f1`.
-- CI asociado: run `48235190430`, conclusión `success`.
-- Documentación técnica persistente en `docs/`.
-- Corrección de configuración Gradle aplicada: plugin Compose Kotlin 2.4.21 → 2.5.0.
-- Build debug, pruebas unitarias JVM y lint terminaron correctamente en GitHub Actions.
-- Artifact debug `ZFL-Launcher-debug` generado (17,? MB; descarga disponible desde la ejecución CI hasta el 2026-12-23).
-- Ningún archivo Kotlin, XML, manifest o recurso visual de la aplicación fue modificado en esta etapa.
-
-## Objetivo inmediato
-Descargar e instalar el APK debug generado por CI en el Infinix X6886 (Android 16/XOS) y comprobar el comportamiento real de apertura y regreso de aplicaciones. Después continuar el diagnóstico de animaciones.
+- Último commit documental previo: `a3070cca2d1028c99733d4a52a55b1c8c3c6802b`.
+- CI asociado al código: run `48235190430`, conclusión `success`.
+- Plugin Compose Kotlin actualizado de 2.4.21 a 2.5.0.
+- CI produjo APK debug; no se ha generado ni probado una APK release.
+- El usuario instaló el APK debug en su Infinix X6886 (Android 16/XOS): reportó cierre inesperado de ZFL y una caída marcada de fluidez mientras ZFL está activo. Al cerrar ZFL, el teléfono recupera la fluidez inmediatamente.
+- Comparación GitHub `main...sylphra-development`: 17 commits ahead, 0 behind; los únicos archivos diferentes son `build.gradle.kts` y los seis documentos `docs/`. No hay cambios de código de la aplicación respecto a main/upstream.
+- `main` permanece en `f760a4862e3235ae71fdb9fe834bcccb32edbb86`; no se fusionó ni publicó release.
 
 ## Hechos confirmados
 - `HomeIcon.kt` reporta los límites del icono.
 - `WindowBounds` está definido en `ui/library/AppLibrary.kt`; guarda `LayoutCoordinates` mediante `onPlaced` y consulta `boundsInWindow()`.
 - `MainActivity.kt` convierte esos límites a `android.graphics.Rect` y crea `ActivityOptions.makeScaleUpAnimation(window.decorView, ...)`.
-- La API oficial define startX/startY relativos a la vista de origen. La implementación AOSP suma la posición de esa vista en pantalla. Falta comprobar el alineamiento exacto en el dispositivo.
 - El lanzamiento se realiza mediante `LauncherApps.startMainActivity`.
-- El tema principal tiene fondo transparente y `windowIsTranslucent=false`.
 - El regreso actual anima la capa completa de Home (escala 1.15→1.0 y alfa 0→1).
-- Ajustes `openCloseAnimation` y `resumeAnimation` existen.
 - AOSP exige un permiso de nivel firma/privilegiado/Recents para registrar animaciones remotas; no es una base viable para una APK launcher normal.
 - Configuración: AGP 9.4.1, Gradle Wrapper 9.8.1, Kotlin Compose plugin 2.5.0, compile/target SDK 37, min 31, JVM 17.
-- La matriz oficial de Kotlin 2.5.0 cubre Gradle 9.8.1 y AGP 9.4.1.
-- CI run `48235190430`, commit `0539fb2ae4631b8d74b82dcf854e1c03b958e0f1`: éxito. El job `Build, test, lint` completó todos sus pasos, incluyendo build debug, unit tests, lint y subida de artefactos.
-- Artifact `ZFL-Launcher-debug`: 18,197,795 bytes; SHA-256 `722e4872baeb99a8686f4a789859c3a0851ee12bb526959db0b48609941013d5`; expira el 2026-12-23.
-- `main` permanece en `f760a4862e3235ae71fdb9fe834bcccb32edbb86`; no se fusionó ni publicó release.
+- CI run `48235190430`, commit `0539fb2ae4631b8d74b82dcf854e1c03b958e0f1`: éxito. Build debug, unit tests y lint completados.
+- Artifact debug: 18,197,795 bytes; SHA-256 `722e4872baeb99a8686f4a789859c3a0851ee12bb526959db0b48609941013d5`; expiración 2026-12-23.
+- `app/build.gradle.kts`: debug tiene `isDebuggable=true`, `isMinifyEnabled=false`, `isShrinkResources=false`; release tiene `isDebuggable=false`, minificación y reducción de recursos activadas. El workflow CI actual solo construye `:app:assembleDebug`.
+- La variante debug puede tener rendimiento y consumo distintos de release; todavía no hay una comparación equivalente con la versión original instalada por el usuario.
+- La caída de fluidez y recuperación al cerrar ZFL son observaciones del usuario, no mediciones de profiler ni una causa raíz identificada.
 
-## Pendientes
-1. Descargar el artifact `ZFL-Launcher-debug` desde la ejecución CI.
-2. Instalar y probar en Infinix X6886: apertura de apps, regreso al launcher, animaciones activadas/desactivadas.
-3. Registrar qué aplicaciones se probaron y el comportamiento observado; no inferir resultados antes de la prueba.
-4. Analizar insets y coordenadas en la ventana real de Android 16/XOS.
-5. Revisar si XOS respeta `ActivityOptions.makeScaleUpAnimation` al iniciar apps por `LauncherApps`.
-6. Definir una animación de regreso visual sin control remoto de la ventana externa.
-7. No fusionar a `main` ni publicar release sin autorización.
+## Próximos pasos
+1. Preparar una ejecución CI que genere una APK release instalable, sin cambiar el código de la app.
+2. Comparar debug y release en el Infinix con las mismas condiciones y observar si persisten el cierre y la caída de fluidez.
+3. Si release también falla, obtener un informe de errores/logcat de Android inmediatamente después del cierre y revisar consumo de memoria/GPU.
+4. No modificar efectos, desenfoque, animaciones ni otras partes de UI hasta tener evidencia de la causa.
+5. No fusionar a `main` ni publicar release sin autorización.
 
 ## Último estado de trabajo
-Corrección Kotlin Compose 2.5.0 validada por CI. Build debug, pruebas JVM y lint completados con éxito. Artifact generado y disponible temporalmente en GitHub Actions. No hay todavía validación visual en el dispositivo.
+Auditoría de diferencias y registro del primer test real en dispositivo. No se aplicaron cambios de código. Pendiente comparar la variante release; la causa del cierre y del consumo excesivo sigue sin determinarse.
