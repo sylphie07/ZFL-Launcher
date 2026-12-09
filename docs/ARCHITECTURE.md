@@ -10,14 +10,16 @@
 
 ## Flujo de apertura
 1. `HomeIcon.kt` mantiene un `WindowBounds` para el icono y llama `onTap` con `iconBounds.current()`.
-2. `WindowBounds` está definido en `ui/library/AppLibrary.kt` (no en un archivo propio). Usa `Modifier.onPlaced` para guardar `LayoutCoordinates` y obtiene `boundsInWindow()` al solicitarlo.
+2. `WindowBounds` está definido en `ui/library/AppLibrary.kt`. Usa `Modifier.onPlaced` para guardar `LayoutCoordinates` y obtiene `boundsInWindow()` al solicitarlo.
 3. `HomeCallbacks.kt` entrega el rectángulo a `LauncherActions.launch(app, iconBounds)`.
 4. `MainActivity.kt` convierte los límites Compose a `android.graphics.Rect` redondeando sus cuatro coordenadas.
 5. Si `openCloseAnimation` está activo, construye `ActivityOptions.makeScaleUpAnimation(window.decorView, left, top, width, height)`.
 6. Inicia la actividad con `LauncherApps.startMainActivity(component, user, source, options)`.
 
-### Observación de coordenadas
-El rectángulo procede de `boundsInWindow()` y se usa como coordenadas de inicio de una animación cuyo view de referencia es `window.decorView`. Esto parece una pareja intencional, pero aún no se ha verificado en ejecución la relación exacta entre el origen de coordenadas de Compose, el decor view y los insets en Android 16/XOS. No se debe alterar la conversión sin una prueba que demuestre el desfase.
+### Semántica de coordenadas
+La referencia oficial indica que `startX/startY` son relativos al `source View`. La implementación AOSP consultada obtiene la posición de esa vista en pantalla y suma las coordenadas recibidas. ZFL pasa `boundsInWindow()` y `window.decorView`; hay que verificar que ambos sistemas de coordenadas coincidan en el dispositivo antes de cambiar offsets. No se debe asumir un error de densidad: `boundsInWindow()` ya entrega coordenadas de layout en píxeles físicos al convertirse a `Rect` Android.
+- API: https://developer.android.com/reference/android/app/ActivityOptions#makeScaleUpAnimation(android.view.View,int,int,int,int)
+- Implementación AOSP: https://android.googlesource.com/platform/frameworks/base/+/e277433/core/java/android/app/ActivityOptions.java
 
 ## Flujo de regreso
 1. `MainActivity.onStop()` marca `leftHome = true`.
@@ -26,6 +28,12 @@ El rectángulo procede de `boundsInWindow()` y se usa como coordenadas de inicio
 4. La capa raíz del Home aplica escala 1.15→1.0 y alfa 0→1.
 
 Esta animación afecta al escritorio completo; no tiene una referencia espacial al icono de origen.
+
+## Restricción para transiciones remotas
+AOSP define `CONTROL_REMOTE_APP_TRANSITION_ANIMATIONS` como permiso `signature|privileged|recents` (según la rama del framework consultada) y `ActivityTaskManagerService` exige ese permiso al registrar animaciones remotas. Launcher3 registra sus transiciones de cierre solo si `hasControlRemoteAppTransitionPermission()` devuelve verdadero. Por tanto, no se puede basar una función genérica de retorno app→home en `RemoteAnimationDefinition` para una APK normal de terceros.
+- Permiso: https://android.googlesource.com/platform/frameworks/base/+/main/core/res/AndroidManifest.xml
+- Verificación en servicio: https://android.googlesource.com/platform/frameworks/base/+/a228b8f9c8ebb75ba24830bdc12a935225715e47/services/core/java/com/android/server/wm/ActivityTaskManagerService.java
+- Uso condicional en Launcher3: https://android.googlesource.com/platform/packages/apps/Launcher3/+/f23e2d1e16/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java
 
 ## Ventana y manifest
 - `Theme.ZFL` usa `windowShowWallpaper=true`, fondo transparente y `windowIsTranslucent=false`.
@@ -55,4 +63,4 @@ Esta animación afecta al escritorio completo; no tiene una referencia espacial 
 ## Pendiente
 - Comprobar origen de coordenadas/insets en el dispositivo.
 - Identificar si XOS ignora o sustituye la animación solicitada.
-- Evaluar API pública soportada para una transición de retorno vinculada a icono sin privilegios de sistema.
+- Evaluar una alternativa visual de regreso que no dependa de permisos de transición remota.
