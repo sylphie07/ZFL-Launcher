@@ -3,35 +3,31 @@
 ## Estado actual
 - Rama activa: `sylphra-development`.
 - Rama base: `main`.
-- Commit base de upstream: `f760a4862e3235ae71fdb9fe834bcccb32edbb86`.
-- Último commit de configuración: `085df8d06d59e596b0c39df3f357eed5c8f1f1cb`.
-- Kotlin Compose plugin: 2.5.0; la corrección se conserva.
-- CI run `48239044786`: conclusión `success`; compiló debug y release, ejecutó unit tests y lint.
-- Artifact `ZFL-Launcher-release`: 1,897,534 bytes; SHA-256 `d911757e53300dea1d3a5892cd9ba2f9d3c1bc8919c73d27588fe410b95e30c2`; expira 2026-12-23.
-- Artifact `ZFL-Launcher-debug`: 18,197,781 bytes; SHA-256 `ad74778ca62d06c0a98f101aa1d1cddc818800f76915753e8997f4ff5da4377c`; expira 2026-12-23.
-- El usuario instaló el APK release y reportó que el problema persiste. Aún no se precisó si persisten ambos síntomas (cierre inesperado y pérdida de fluidez) o solo uno; no se ha obtenido logcat.
-- La release de CI usa la firma debug como fallback; es una build de prueba, no una publicación con clave de distribución.
-- No se ha modificado código de la aplicación desde upstream; las diferencias siguen limitadas a configuración de Gradle/workflow y documentación.
-- `main` permanece en `f760a4862e3235ae71fdb9fe834bcccb32edbb86`; no se fusionó ni publicó release.
+- Commit base: `f760a4862e3235ae71fdb9fe834bcccb32edbb86`.
+- HEAD inspeccionado al continuar: `67ab4e3a18e29cb130160407c4c5d232a093ace5`.
+- Kotlin Compose plugin: 2.5.0; corrección conservada.
+- CI run `48239044786`: build debug + release, unit tests y lint exitosos.
+- El usuario probó ambos APK (debug y release). Confirma que en release persisten los tres síntomas: cierre inesperado de ZFL, pérdida marcada de fluidez mientras ZFL está activo y recuperación inmediata del teléfono al salir de ZFL.
+- Release artifact: 1,897,534 bytes; SHA-256 `d911757e53300dea1d3a5892cd9ba2f9d3c1bc8919c73d27588fe410b95e30c2`; expiraba 2026-12-23.
+- La release de CI usa la firma debug como fallback; sirve para pruebas, no distribución.
+- Comparación verificada `main...sylphra-development`: 20 commits ahead, 0 behind; únicos archivos distintos de la app son `.github/workflows/ci.yml`, `build.gradle.kts` y documentación. No hay cambios en fuentes Kotlin, recursos o manifest respecto a `main`.
+- Diferencia funcional de configuración frente a base: plugin Compose Kotlin 2.4.21 → 2.5.0. Es una variable que merece aislamiento; aún no está demostrado que cause los síntomas.
+- `main` permanece en `f760a4862e3235ae71fdb9fe834bcccb32edbb86`; no se modificó.
 
-## Hechos confirmados
-- `HomeIcon.kt` reporta límites del icono.
-- `WindowBounds` está definido en `ui/library/AppLibrary.kt` y usa `LayoutCoordinates.boundsInWindow()`.
-- `MainActivity.kt` crea `ActivityOptions.makeScaleUpAnimation(window.decorView, ...)` y lanza con `LauncherApps.startMainActivity`.
-- El regreso anima la capa completa de Home (escala 1.15→1.0 y alfa 0→1).
-- Configuración: AGP 9.4.1, Gradle Wrapper 9.8.1, Kotlin Compose 2.5.0, compile/target SDK 37, min 31, JVM 17.
-- CI run `48235190430`: build debug, unit tests y lint completados correctamente.
-- CI run `48239044786`: build debug, build release, unit tests y lint completados correctamente.
-- Debug: `isDebuggable=true`, sin minificación ni reducción de recursos. Release: `isDebuggable=false`, minificación y reducción de recursos activadas.
-- No hay mediciones de profiler, logcat ni causa raíz identificada para el crash o la caída de fluidez.
-- El test release en el dispositivo del usuario no resolvió el problema, según su reporte.
+## Hechos técnicos revisados
+- `HomeScreen.kt` crea una copia gráfica del contenido para el desenfoque de overlays mediante `rememberGraphicsLayer`, `recordHomeContent` y `BlurredHomeCopy`. El registro se activa cuando hay overlay y `homeBlur`; el nodo de copia no dibuja si el progreso es cero.
+- `HomeBlur.kt` aplica `BlurEffect` a la copia y anima alfa. Esto es un área razonable para medir en GPU, pero no hay evidencia de que sea la causa.
+- `WallpaperBlur.kt` genera bitmaps reducidos y blur CPU en `Dispatchers.Default`; la carga y memoria asociadas deben medirse, no asumirse como causa.
+- `MainActivity.kt` registra sensor de inclinación solo cuando el modo Liquid Glass, el ajuste de inclinación y una fuente de wallpaper lo requieren; también refresca wallpaper/widgets al volver a primer plano.
+- No se han obtenido logcat, bug report, stack trace, Perfetto, FPS, CPU/GPU ni memoria PSS.
+- CI exitoso valida compilación, unit tests y lint, no rendimiento ni estabilidad en el Infinix X6886 / Android 16 / XOS.
 
 ## Próximos pasos
-1. Precisar cuál de los síntomas persiste en release: crash al abrir/usar, caída de FPS/fluidez, o ambos.
-2. Obtener un registro del cierre (Android bug report o logcat) si persiste el crash; sin stack trace no atribuir causa.
-3. Si el síntoma es rendimiento, medir/aislar con monitor de uso de batería/servicios y opciones del launcher, cambiando una variable por vez.
-4. Revisar código fuente solo después de contar con evidencia del síntoma concreto y su traza.
-5. No fusionar a `main` ni publicar release sin autorización.
+1. Obtener la traza del cierre (Android bug report o logcat) desde el dispositivo.
+2. Medir el coste en reposo y al abrir overlays, con blur y Liquid Glass activados/desactivados de forma aislada.
+3. Considerar una compilación de control con la configuración del plugin Compose de upstream para aislar 2.5.0, sin atribuirle causalidad antes de probar.
+4. No modificar efectos ni código de app hasta tener una traza o una prueba A/B que señale un componente.
+5. Mantener cambios en `sylphra-development`; no fusionar ni modificar `main` sin autorización.
 
 ## Último estado de trabajo
-Verificado CI exitoso para debug + release, unit tests y lint. El usuario probó el APK release y reportó que sigue fallando. No se aplicaron cambios de app; causa raíz pendiente de identificar.
+Auditoría de repositorio y código realizada. Confirmado que las fuentes de app son idénticas a `main`; la release no resuelve el problema según el usuario. Causa raíz pendiente. No se aplicaron cambios de código de aplicación.

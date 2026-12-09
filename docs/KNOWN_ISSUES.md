@@ -1,13 +1,15 @@
 # Problemas conocidos y preguntas abiertas
 
-1. **Cierre inesperado reportado en Infinix X6886 / Android 16 / XOS.** El usuario probó primero debug y luego release; reportó que release también “sigue fallando”. Falta precisar si release también se cierra o si solo persiste la lentitud. No hay stack trace/logcat.
-2. **Caída marcada de fluidez mientras ZFL está activo.** El usuario reportó que el teléfono recupera fluidez inmediatamente al cerrar ZFL. No hay mediciones que identifiquen CPU, GPU, memoria o composición como causa.
-3. **La variante release no resolvió el problema.** CI run `48239044786` construyó release correctamente y el usuario la instaló; reporta persistencia del fallo. Por ello, debug sin optimización no es explicación suficiente.
-4. **Sin logcat del cierre.** No se ha obtenido excepción, stack trace, tombstone ni bug report. No se debe adivinar la causa.
-5. **Sin medición de rendimiento.** No se han recogido FPS, uso de CPU/GPU, memoria PSS, consumo energético ni trazas de sistema.
-6. **Animaciones aún no validadas.** La apertura usa `ActivityOptions.makeScaleUpAnimation`; el regreso anima la capa completa de Home. No se ha medido su rendimiento ni su comportamiento en XOS.
-7. **Firma del artifact release de CI.** Si no se proporciona `ZFL_KEYSTORE_FILE`, `app/build.gradle.kts` usa la firma debug como fallback. Este APK es para prueba y no debe considerarse una release de distribución.
-8. **Transición inversa remota restringida.** AOSP exige `CONTROL_REMOTE_APP_TRANSITION_ANIMATIONS` para registrar animaciones remotas; una APK launcher ordinaria no puede asumir que tendrá ese permiso.
+1. **Cierre inesperado en Infinix X6886 / Android 16 / XOS.** Confirmado por reporte del usuario tanto en debug como en release. No hay stack trace/logcat ni causa raíz.
+2. **Degradación marcada de fluidez mientras ZFL está activo.** Confirmada por reporte del usuario; el teléfono recupera fluidez inmediatamente al cerrar ZFL. No hay mediciones de CPU, GPU, memoria o FPS.
+3. **La variante release no resuelve el problema.** CI run `48239044786` construyó release correctamente; el usuario instaló ese APK y confirmó los tres síntomas.
+4. **Fuentes de la app iguales a upstream.** La comparación de `main...sylphra-development` no muestra diferencias en Kotlin, recursos o manifest. La única diferencia funcional de configuración de app es el plugin Compose Kotlin 2.4.21 → 2.5.0; su impacto en runtime no está aislado.
+5. **Copia gráfica de Home para blur.** `HomeScreen.kt`/ `HomeBlur.kt` capturan contenido en un `GraphicsLayer` y aplican blur a una copia cuando hay overlay y el ajuste está activo. Posible coste a medir, no causa demostrada.
+6. **Carga/procesamiento del wallpaper.** `WallpaperBlur.kt` crea bitmaps y ejecuta box blur en dispatcher Default. No se han medido latencia ni memoria.
+7. **Sin telemetría diagnóstica.** No hay bug report, logcat, Perfetto, FPS, CPU/GPU ni memoria PSS. No atribuir el crash o la lentitud a una ruta concreta.
+8. **Animaciones aún no validadas.** Apertura usa `ActivityOptions.makeScaleUpAnimation`; regreso anima la capa completa de Home. No se ha medido su rendimiento ni comportamiento en XOS.
+9. **Firma del artifact release de CI.** Sin `ZFL_KEYSTORE_FILE`, `app/build.gradle.kts` usa la firma debug como fallback. APK solo de prueba.
+10. **Transición inversa remota restringida.** AOSP exige `CONTROL_REMOTE_APP_TRANSITION_ANIMATIONS` para registrar animaciones remotas; una APK launcher ordinaria no puede asumir ese permiso.
 
 ## Fuentes
 - Compatibilidad Kotlin/Gradle/AGP: https://kotlinlang.org/docs/gradle-configure-project.html
