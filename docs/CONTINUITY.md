@@ -1,29 +1,35 @@
 # Continuidad — Sylphra Launcher
 
 ## Estado actual
-- Trabajo activo en la rama `sylphra-development`.
+- Rama activa: `sylphra-development`.
 - Rama base: `main`.
-- Commit base de la sesión: `f760a4862e3235ae71fdb9fe834bcccb32edbb86`.
+- Commit base de upstream al iniciar: `f760a4862e3235ae71fdb9fe834bcccb32edbb86`.
+- Documentación inicial creada en `docs/`.
 - No se ha cambiado código de la aplicación.
-- Se ha añadido documentación inicial en `docs/`.
+- No se ha verificado una compilación ni se ha descargado una APK.
 
 ## Objetivo inmediato
-Completar la auditoría técnica del flujo de animaciones antes de implementar cambios. Prioridad: explicar y corregir el comportamiento de apertura en Android 16/XOS; después diseñar el regreso al icono de origen.
+Completar el diagnóstico del comportamiento de `ActivityOptions.makeScaleUpAnimation` en Android 16/XOS antes de modificar código. Después diseñar una animación de regreso que tenga una relación visual con el icono de origen sin simular una API de sistema que no está disponible.
 
 ## Hechos confirmados
-- Apertura implementada con `ActivityOptions.makeScaleUpAnimation`.
-- Lanzamiento mediante `LauncherApps.startMainActivity`.
-- Rectángulo del icono viene de `HomeIcon` y se entrega mediante `HomeCallbacks`.
-- Regreso actual anima la capa completa de Home (escala 1.15→1.0 y alfa 0→1).
+- `HomeIcon.kt` reporta los límites del icono.
+- `WindowBounds` está definido en `ui/library/AppLibrary.kt`; guarda `LayoutCoordinates` mediante `onPlaced` y consulta `boundsInWindow()`.
+- `MainActivity.kt` convierte esos límites a `android.graphics.Rect` y crea `ActivityOptions.makeScaleUpAnimation(window.decorView, ...)`.
+- El lanzamiento se realiza mediante `LauncherApps.startMainActivity`.
+- El tema principal tiene fondo transparente y `windowIsTranslucent=false`.
+- El regreso actual anima la capa completa de Home (escala 1.15→1.0 y alfa 0→1).
 - Ajustes `openCloseAnimation` y `resumeAnimation` existen.
+- SDK configurado: compile/target 37, min 31; JVM 17.
+- CI incluye build debug, unit tests y lint; la consulta de Actions no devolvió runs para los commits documentales.
 
 ## Pendientes
-- Leer implementación real de `WindowBounds` y validar coordenadas.
-- Revisar tema de ventana, manifest completo y configuración de SDK.
-- Revisar dependencias, tests y CI.
-- Crear pruebas unitarias/instrumentadas razonables.
-- No fusionar ni publicar APK sin autorización.
-- No afirmar que el problema de XOS está resuelto hasta que el usuario lo pruebe en su dispositivo.
+1. Analizar comportamiento oficial y límites de las opciones de transición disponibles a una aplicación launcher normal.
+2. Revisar configuración de insets, edge-to-edge y comportamiento de ventana en Android 16.
+3. Definir pruebas observables que el usuario pueda ejecutar en XOS (incluida una comparación de ajustes y lanzamientos).
+4. Diseñar un cambio pequeño y reversible; no tocar coordenadas hasta confirmar un desfase.
+5. Ejecutar CI con un evento que GitHub Actions registre y verificar resultados/artifacts.
+6. Probar APK en Infinix X6886.
+7. No fusionar a `main` ni publicar release sin autorización.
 
 ## Último estado de trabajo
-Documentación inicial añadida. No hay cambios de código ni resultados de compilación todavía.
+Auditoría de arquitectura ampliada y documentación actualizada. Ningún archivo Kotlin/XML/Gradle de la aplicación ha sido modificado.
