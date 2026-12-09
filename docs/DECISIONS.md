@@ -24,3 +24,18 @@ La animación de regreso actual escala y desvanece el contenido del launcher; no
 **Estado:** Pendiente.
 
 La compilación CI verifica que el código compila, pero la percepción y compatibilidad de las animaciones requieren prueba en el Infinix X6886 con Android 16/XOS.
+
+## D-006 — No depender de animaciones remotas privilegiadas
+**Estado:** Adoptada.
+
+AOSP protege el registro de animaciones remotas de actividad con `CONTROL_REMOTE_APP_TRANSITION_ANIMATIONS`, reservado a firma/sistema/privilegios/Recents. Launcher3 comprueba explícitamente que tiene ese permiso antes de registrar transiciones. Sylphra, como APK convencional, no debe depender de esa API para animar el cierre de otras aplicaciones.
+Fuentes:
+- https://android.googlesource.com/platform/frameworks/base/+/main/core/res/AndroidManifest.xml
+- https://android.googlesource.com/platform/frameworks/base/+/a228b8f9c8ebb75ba24830bdc12a935225715e47/services/core/java/com/android/server/wm/ActivityTaskManagerService.java
+- https://android.googlesource.com/platform/packages/apps/Launcher3/+/f23e2d1e16/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java
+
+## D-007 — No modificar coordenadas sin evidencia
+**Estado:** Adoptada.
+
+La API oficial define las coordenadas de escala relativas a la vista de origen. ZFL usa `boundsInWindow()` junto a `window.decorView`. Antes de introducir compensaciones por insets, densidad o status bar, se debe comprobar la posición real en dispositivo.
+Fuente: https://developer.android.com/reference/android/app/ActivityOptions#makeScaleUpAnimation(android.view.View,int,int,int,int)
