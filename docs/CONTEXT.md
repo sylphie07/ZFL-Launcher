@@ -24,6 +24,12 @@ Desarrollar una variante independiente de ZFL Launcher bajo el nombre de trabajo
 - SoC Helio G200, GPU Mali.
 - El usuario no dispone de PC y prefiere compilaciones mediante GitHub Actions.
 
+## Herramientas de compilación observadas
+- Android Gradle Plugin: 9.4.1.
+- Gradle Wrapper: 9.8.1.
+- Kotlin Compose Compiler Gradle plugin: actualizado a 2.5.0 para alinearse con la matriz de compatibilidad de AGP/Gradle.
+- JVM target: 17.
+
 ## Restricciones de trabajo
 - No afirmar compatibilidad ni resultados de rendimiento sin pruebas.
 - Diferenciar cambios propuestos, aplicados y verificados.

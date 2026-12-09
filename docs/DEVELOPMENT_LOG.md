@@ -22,8 +22,7 @@
 - Apertura: `ActivityOptions.makeScaleUpAnimation(window.decorView, ...)`; la API define las coordenadas relativas al View de origen. La implementación AOSP añade la posición de ese View en pantalla.
 - Regreso: evento de ciclo de vida y animación Compose de escala/alfa aplicada a la capa completa de Home.
 - Tema principal: fondo transparente, `windowShowWallpaper=true`, `windowIsTranslucent=false`.
-- Configuración: compile/target SDK 37, min SDK 31, JVM 17.
-- CI configurada para build debug, pruebas JVM y lint; release solo desde `main`.
+- Configuración inicial: compile/target SDK 37, min SDK 31, JVM 17, AGP 9.4.1, Gradle 9.8.1 y Kotlin Compose 2.4.21.
 - AOSP exige `CONTROL_REMOTE_APP_TRANSITION_ANIMATIONS` para registrar animaciones remotas; Launcher3 condiciona el registro a disponer del permiso. No es una solución general para launcher de terceros.
 
 ### Fuentes técnicas consultadas
@@ -33,21 +32,34 @@
 - ActivityTaskManager: https://android.googlesource.com/platform/frameworks/base/+/a228b8f9c8ebb75ba24830bdc12a935225715e47/services/core/java/com/android/server/wm/ActivityTaskManagerService.java
 - Launcher3 Quickstep: https://android.googlesource.com/platform/packages/apps/Launcher3/+/f23e2d1e16/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java
 
-### CI y pruebas
-- Consultada la lista de ejecuciones de Actions para la rama y los commits documentales: no se encontraron ejecuciones.
-- No se ejecutó compilación local ni CI manual.
-- No se declara éxito de build, tests o lint.
+### Primera ejecución CI y diagnóstico
+- El usuario ejecutó manualmente el workflow CI en la rama `sylphra-development`.
+- Run: https://github.com/sylphie07/ZFL-Launcher/actions/runs/48234637269
+- Commit probado: `b13e4c021ad3320832f604322efd4abedfe979b1`.
+- Checkout, configuración de Java, Android SDK y setup Gradle finalizaron correctamente.
+- Falló el paso `Build debug APK, run unit tests and lint` durante la configuración de plugins del archivo raíz `build.gradle.kts:1`.
+- Mensaje principal: Gradle no pudo resolver `org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin:2.4.21` desde Google, Maven Central y Gradle Plugin Portal.
+- Verificación externa: la versión Kotlin Compose 2.4.21 sí está publicada. Por tanto, el log no demuestra que la versión no exista; no se afirma que el artefacto esté retirado.
+- La matriz oficial de compatibilidad indica Kotlin 2.4.21 hasta Gradle 9.7.0 y AGP 9.3.1, mientras que el repo usa Gradle 9.8.1 y AGP 9.4.1.
+- Kotlin 2.5.0 es compatible con Gradle 9.8.1 y AGP 9.4.1, por lo que se seleccionó para alinear la configuración y evitar una combinación fuera de matriz.
 
-### Errores y limitaciones de herramientas
-- La consulta de algunos nombres de archivos asumidos devolvió 404; se recuperó la ubicación real de `WindowBounds` mediante el árbol del repositorio y la inspección de `AppLibrary.kt`.
+### Corrección aplicada
+- Archivo modificado: `build.gradle.kts`.
+- Cambio: `org.jetbrains.kotlin.plugin.compose` 2.4.21 → 2.5.0.
+- No se modificaron archivos Kotlin, XML, manifest ni recursos.
+- Documentación actualizada: `docs/ARCHITECTURE.md`, `CONTINUITY.md`, `DEVELOPMENT_LOG.md`, `KNOWN_ISSUES.md`, `DECISIONS.md` y `CONTEXT.md`.
+- Estado de la corrección: aplicada en la rama de desarrollo; pendiente de validación por nueva ejecución CI.
+- No se declara éxito de build, tests, lint ni generación de APK.
+
+### Decisiones, errores y limitaciones
+- No se añadió ningún offset a las coordenadas de transición: falta evidencia del dispositivo.
+- No se implementó animación remota privilegiada: no es accesible a un launcher ordinario.
 - No hay acceso a una sesión Android/XOS para observar la transición en tiempo real.
-- No se dispone en la sesión de una acción conectada para disparar manualmente `workflow_dispatch`; el workflow ya incluye esa opción.
-
-### Cambios de aplicación
-- Ningún cambio Kotlin, XML, Gradle o manifest aplicado.
+- `main` permanece sin cambios; el trabajo se limita a `sylphra-development`.
 
 ### Próximos pasos
-1. Definir una prueba comparativa de opciones de lanzamiento que el usuario pueda evaluar en XOS.
-2. Comprobar coordenadas/insets reales antes de tocar la geometría.
-3. Implementar solo el mecanismo validado y mantener una alternativa de fallback.
-4. Obtener un run CI real y revisar sus artifacts/reportes.
+1. Comprobar el resultado del CI disparado por el commit de corrección.
+2. Si vuelve a fallar la resolución del plugin, revisar logs detallados de Gradle y disponibilidad de repositorios; no cambiar versiones al azar.
+3. Si la compilación avanza, corregir los siguientes errores reales de build/tests/lint.
+4. Obtener el APK debug y probar apertura/regreso en Infinix X6886.
+5. Continuar con el diagnóstico de coordenadas/insets solo tras validar el build.

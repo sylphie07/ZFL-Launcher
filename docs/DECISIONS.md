@@ -39,3 +39,9 @@ Fuentes:
 
 La API oficial define las coordenadas de escala relativas a la vista de origen. ZFL usa `boundsInWindow()` junto a `window.decorView`. Antes de introducir compensaciones por insets, densidad o status bar, se debe comprobar la posición real en dispositivo.
 Fuente: https://developer.android.com/reference/android/app/ActivityOptions#makeScaleUpAnimation(android.view.View,int,int,int,int)
+
+## D-008 — Alinear Kotlin Compose con AGP y Gradle instalados
+**Estado:** Aplicada; CI pendiente.
+
+El repositorio usa AGP 9.4.1 y Gradle 9.8.1. Kotlin 2.4.21 tiene compatibilidad completa declarada solo hasta AGP 9.3.1 y Gradle 9.7.0; Kotlin 2.5.0 cubre AGP 9.4.1 y Gradle 9.8.1. Se actualiza `org.jetbrains.kotlin.plugin.compose` a 2.5.0 en el build raíz. La ejecución CI debe confirmar que la resolución y compilación funcionan.
+Fuente: https://kotlinlang.org/docs/gradle-configure-project.html

@@ -5,8 +5,16 @@
 - Módulo principal: `:app`.
 - `compileSdk = 37`, `targetSdk = 37`, `minSdk = 31`.
 - Java/Kotlin bytecode target: JVM 17.
+- Android Gradle Plugin: 9.4.1.
+- Kotlin Compose Compiler Gradle plugin: 2.5.0 (alineado con la matriz de compatibilidad de AGP 9.4.1 y Gradle 9.8.1).
+- Gradle Wrapper: 9.8.1.
 - Compose BOM: `2026.09.00`.
 - Gradle CI: `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug`.
+
+### Compatibilidad de herramientas
+La documentación oficial de Kotlin indica compatibilidad completa de Kotlin 2.5.0 con Gradle 8.14–9.8.1 y AGP 8.8.2–9.4.1. Kotlin 2.4.21 llega hasta Gradle 9.7.0 y AGP 9.3.1; por eso se actualizó el plugin Compose a 2.5.0 para que coincida con las versiones AGP/Gradle del repositorio.
+- Matriz: https://kotlinlang.org/docs/gradle-configure-project.html
+- Plugin Compose 2.5.0: https://plugins.gradle.org/plugin/org.jetbrains.kotlin.plugin.compose/2.5.0
 
 ## Flujo de apertura
 1. `HomeIcon.kt` mantiene un `WindowBounds` para el icono y llama `onTap` con `iconBounds.current()`.
@@ -45,7 +53,9 @@ AOSP define `CONTROL_REMOTE_APP_TRANSITION_ANIMATIONS` como permiso `signature|p
 - `.github/workflows/ci.yml` ejecuta build debug, unit tests y lint en cada push a ramas, PR o ejecución manual; publica APK debug y reportes como artifacts.
 - `.github/workflows/release.yml` publica releases únicamente desde `main` cuando cambia la versión y requiere secretos de firma.
 - Existen numerosas pruebas JVM bajo `app/src/test`; no se encontró una prueba dedicada a la transición de lanzamiento/regreso.
-- No aparece una ejecución CI asociada a los commits de documentación en la consulta de Actions realizada durante esta sesión. Por tanto, no hay resultado de compilación verificado.
+- Primera ejecución manual CI: run 48234637269, commit `b13e4c021ad3320832f604322efd4abedfe979b1`, falló durante la resolución del plugin Compose `2.4.21` en la configuración raíz. No alcanzó compilación, pruebas ni lint.
+- El plugin 2.4.21 sí existe en Gradle Plugin Portal; el log no demuestra que la versión sea inexistente. La configuración del repositorio sí usaba Kotlin 2.4.21 con AGP 9.4.1/Gradle 9.8.1, combinación fuera de la matriz de compatibilidad completa de Kotlin 2.4.21. Se actualizó el plugin Compose a 2.5.0, compatible con ambos.
+- La corrección aún requiere una nueva ejecución CI; no hay build exitoso verificado.
 
 ## Archivos relevantes
 - `app/src/main/java/com/zfl/launcher/MainActivity.kt`
@@ -57,10 +67,12 @@ AOSP define `CONTROL_REMOTE_APP_TRANSITION_ANIMATIONS` como permiso `signature|p
 - `app/src/main/java/com/zfl/launcher/ui/settings/PreferenceScreens.kt`
 - `app/src/main/AndroidManifest.xml`
 - `app/src/main/res/values/themes.xml`
+- `build.gradle.kts`
 - `app/build.gradle.kts`
 - `.github/workflows/ci.yml`
 
 ## Pendiente
+- Obtener CI después de actualizar Kotlin Compose a 2.5.0.
 - Comprobar origen de coordenadas/insets en el dispositivo.
 - Identificar si XOS ignora o sustituye la animación solicitada.
 - Evaluar una alternativa visual de regreso que no dependa de permisos de transición remota.
